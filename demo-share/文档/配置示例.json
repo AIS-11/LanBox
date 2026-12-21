@@ -1,0 +1,11 @@
+{
+  "siteName": "蓝匣 LanBox",
+  "tagline": "局域网共享 · 影音中心 · 文件同步",
+  "allowGuest": true,
+  "maxUploadMB": 4096,
+  "volumes": [
+    { "name": "影音库", "mount": "/影音", "access": "public", "media": true },
+    { "name": "办公资料", "mount": "/办公资料", "access": "users", "write": true },
+    { "name": "待整理", "mount": "/待整理", "access": "public", "write": true }
+  ]
+}
