@@ -23,9 +23,17 @@ const error = ref('');
 const sortKey = ref('name');
 const sortOrder = ref('asc');
 const view = ref(localStorage.getItem('lanbox_files_view') || 'list');
-const searchInput = ref('');
-const q = ref('');
+const initialKeyword = String(route.query.q || '');
+const searchInput = ref(initialKeyword);
+const q = ref(initialKeyword);
 const searching = ref(false);
+
+watch(() => route.query.q, (v) => {
+  const next = String(v || '');
+  if (next === q.value) return;
+  searchInput.value = next;
+  q.value = next;
+});
 
 const dragging = ref(false);
 
@@ -360,7 +368,7 @@ onMounted(() => {
 <template>
   <div class="files-page" :class="{ dragging: dragging && canWrite }" @dragover.prevent="canWrite && (dragging = true)" @dragleave.prevent="dragging = false" @drop.prevent="onDrop">
     <!-- ======================= 根目录：共享目录列表 ======================= -->
-    <div v-if="isRoot" class="container page">
+    <div v-if="isRoot && !q" class="container page">
       <div class="page-head">
         <div>
           <div class="kicker">FILE BROWSER — 文件共享</div>

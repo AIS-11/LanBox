@@ -129,13 +129,40 @@ router.get('/volumes', (req, res) => {
 router.get('/browse', async (req, res, next) => {
   try {
     const vpath = normalizeVirtual(req.query.path || '/');
+    const kw = String(req.query.q || '').trim();
     if (vpath === '/') {
-      const vols = visibleVolumes(req.user).map((v) => ({
+      const vols = visibleVolumes(req.user);
+      if (kw) {
+        let found = [];
+        for (const v of vols) {
+          if (!fs.existsSync(v.path)) continue;
+          const part = await searchDir(v.path, v, '', kw);
+          found = found.concat(part);
+          if (found.length >= 160) break;
+        }
+        found = found.slice(0, 160).sort((a, b) => Number(b.isDir) - Number(a.isDir) || a.name.localeCompare(b.name, 'zh-CN', { numeric: true }));
+        return res.json({
+          root: false,
+          global: true,
+          volume: { id: 'search', name: '搜索结果', mount: '/', access: 'public' },
+          path: '/',
+          rel: '',
+          dirName: `搜索：${kw}`,
+          description: '',
+          parent: null,
+          breadcrumbs: [{ name: '全部文件', path: '/' }, { name: `搜索 “${kw}”`, path: '/' }],
+          entries: found,
+          canWrite: false,
+          canShare: false,
+          search: { q: kw, count: found.length },
+        });
+      }
+      const list = vols.map((v) => ({
         ...publicVolume(v, req.user),
         exists: fs.existsSync(v.path),
         mediaCounts: v.media ? countVolumeMedia(v.id) : null,
       }));
-      return res.json({ root: true, volumes: vols });
+      return res.json({ root: true, volumes: list });
     }
     const r = resolveReadable(req, res, vpath);
     if (!r) return;
