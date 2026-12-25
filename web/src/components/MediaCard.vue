@@ -27,18 +27,10 @@ const posterClass = computed(() => [`p-${props.item.kind}`, { uniform: props.uni
         <div class="disc" aria-hidden="true">
           <div class="disc-label" :style="{ background: art.light }">{{ mediaInitial(item.name) }}</div>
         </div>
-        <span class="ghost-note" aria-hidden="true">
-          <Icon name="music" :size="22" />
-        </span>
       </template>
 
       <template v-else>
         <div class="ghost" aria-hidden="true">{{ mediaInitial(item.name) }}</div>
-        <div class="film-strip top" aria-hidden="true"></div>
-        <div class="film-strip bottom" aria-hidden="true"></div>
-        <span class="ghost-note video" aria-hidden="true">
-          <Icon name="film" :size="20" />
-        </span>
       </template>
 
       <span class="kind-tag">
@@ -56,8 +48,6 @@ const posterClass = computed(() => [`p-${props.item.kind}`, { uniform: props.uni
       <h3 class="mname" :title="item.name">{{ item.name }}</h3>
       <div class="mmeta mono">
         <span class="ellipsis">{{ item.volumeName || '媒体库' }}</span>
-        <span v-if="item.size" class="dot">·</span>
-        <span v-if="item.size">{{ formatBytes(item.size) }}</span>
         <span v-if="item.mtimeMs" class="dot">·</span>
         <span v-if="item.mtimeMs">{{ timeAgo(item.mtimeMs) }}</span>
       </div>
@@ -116,38 +106,19 @@ const posterClass = computed(() => [`p-${props.item.kind}`, { uniform: props.uni
 
 .ghost {
   position: absolute;
-  right: -2%;
-  bottom: -18%;
+  right: 0;
+  bottom: -14%;
   font-family: var(--sans);
-  font-size: clamp(96px, 11vw, 168px);
+  font-size: clamp(72px, 9vw, 132px);
   font-weight: 700;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.1);
   user-select: none;
   transition: transform 0.5s var(--ease);
 }
 .mcard:hover .ghost {
   transform: translateY(-4px) rotate(-2deg);
 }
-
-.film-strip {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 10px;
-  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 8px, transparent 8px 18px);
-  opacity: 0.9;
-}
-.film-strip.top { top: 10px; }
-.film-strip.bottom { bottom: 10px; }
-
-.ghost-note {
-  position: absolute;
-  left: 14px;
-  bottom: 26px;
-  color: rgba(255, 255, 255, 0.7);
-}
-.ghost-note.video { bottom: 26px; }
 
 .disc {
   width: 62%;

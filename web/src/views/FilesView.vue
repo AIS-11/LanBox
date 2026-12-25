@@ -371,9 +371,8 @@ onMounted(() => {
     <div v-if="isRoot && !q" class="container page">
       <div class="page-head">
         <div>
-          <div class="kicker">FILE BROWSER — 文件共享</div>
           <h1 class="display">共享目录</h1>
-          <p class="sub">所有对外共享的文件夹都在这里。点击目录即可浏览、在线播放、下载或上传文件。</p>
+          <p class="sub">所有对外共享的文件夹都在这里，点击目录即可浏览、在线播放或上传。</p>
         </div>
         <RouterLink v-if="store.isAdmin" to="/admin/volumes" class="btn btn-sm btn-ghost">
           <Icon name="settings" :size="15" /> 管理挂载
@@ -485,9 +484,8 @@ onMounted(() => {
       <template v-else-if="data && !data.root">
         <div class="dir-head">
           <div class="grow">
-            <div class="kicker">{{ data.volume.name }} · {{ data.path }}</div>
-            <h1 class="display dir-title">{{ data.dirName }}</h1>
-            <p class="sub">
+          <h1 class="display dir-title">{{ data.dirName }}</h1>
+          <p class="sub">
               <template v-if="data.search">搜索 “{{ data.search.q }}” 共 {{ data.search.count }} 个结果</template>
               <template v-else>{{ sortedEntries.length }} 项{{ data.description ? ` · ${data.description}` : '' }}</template>
               <span v-if="!data.canWrite" class="tag tag-line" style="margin-left: 8px">只读</span>
@@ -510,7 +508,7 @@ onMounted(() => {
             <input v-model="searchInput" class="input" type="search" :placeholder="`在「${data.dirName}」及子目录中搜索…`" aria-label="搜索文件" />
             <button v-if="searchInput" class="search-clear" type="button" aria-label="清空搜索" @click="clearSearch"><Icon name="x" :size="14" /></button>
           </div>
-          <div class="row gap-6 wrap toolbar-right">
+          <div class="row gap-4 wrap toolbar-right">
             <select v-model="sortKey" class="select input-sm sort-select" aria-label="排序方式">
               <option value="name">按名称</option>
               <option value="mtime">按修改时间</option>
@@ -520,10 +518,9 @@ onMounted(() => {
             <button class="btn-icon" type="button" :title="sortOrder === 'asc' ? '当前升序，点击切换' : '当前降序，点击切换'" @click="toggleOrder">
               <Icon :name="sortOrder === 'asc' ? 'arrowUp' : 'arrowDown'" :size="16" />
             </button>
-            <span class="v-sep"></span>
-            <button class="btn-icon" :class="{ active: view === 'list' }" type="button" title="列表视图" @click="setView('list')"><Icon name="list" :size="17" /></button>
-            <button class="btn-icon" :class="{ active: view === 'grid' }" type="button" title="网格视图" @click="setView('grid')"><Icon name="grid" :size="17" /></button>
-            <button class="btn-icon" type="button" title="刷新" @click="load"><Icon name="refresh" :size="16" :class="{ spin: loading }" /></button>
+            <button class="btn-icon" type="button" :title="view === 'list' ? '切换到网格视图' : '切换到列表视图'" @click="setView(view === 'list' ? 'grid' : 'list')">
+              <Icon :name="view === 'list' ? 'grid' : 'list'" :size="17" />
+            </button>
             <template v-if="data.canWrite">
               <span class="v-sep"></span>
               <button class="btn btn-sm" type="button" @click="openMkdir"><Icon name="plus" :size="15" /> 新建文件夹</button>
@@ -777,21 +774,20 @@ onMounted(() => {
 
 .dir-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 .dir-title {
-  font-size: clamp(26px, 3.4vw, 40px);
-  margin-top: 8px;
+  font-size: clamp(21px, 2.2vw, 25px);
   word-break: break-word;
 }
 .dir-head .sub {
   color: var(--muted);
-  font-size: 13.5px;
-  margin-top: 6px;
+  font-size: 12.5px;
+  margin-top: 4px;
   line-height: 1.6;
   word-break: break-word;
 }
@@ -814,10 +810,10 @@ onMounted(() => {
   position: relative;
 }
 .toolbar-search .input {
-  height: 36px;
+  height: 32px;
   background: var(--paper);
   border-color: transparent;
-  font-size: 13.5px;
+  font-size: 13px;
   padding-right: 34px;
 }
 .toolbar-search .input:focus { background: #1d2230; border-color: var(--accent); }
@@ -843,10 +839,10 @@ onMounted(() => {
 .file-table { overflow: hidden; }
 .ft-head {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 96px 146px 148px;
+  grid-template-columns: 44px minmax(0, 1fr) 92px 132px 128px;
   gap: 8px;
   align-items: center;
-  padding: 10px 14px;
+  padding: 9px 14px;
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.1em;
@@ -858,7 +854,7 @@ onMounted(() => {
 .ft-head .right { text-align: right; padding-right: 4px; }
 .ft-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 96px 146px auto;
+  grid-template-columns: 44px minmax(0, 1fr) 92px 132px 128px;
   gap: 8px;
   align-items: center;
   padding: 8px 14px;

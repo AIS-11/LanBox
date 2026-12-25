@@ -65,7 +65,6 @@ onMounted(load);
   <div class="ad-page">
     <div class="ad-head">
       <div>
-        <div class="kicker">SETTINGS · 系统设置</div>
         <h1>系统设置</h1>
         <p class="sub">调整站点名称、访客访问策略与上传限制。保存后立即生效，无需重启服务。</p>
       </div>

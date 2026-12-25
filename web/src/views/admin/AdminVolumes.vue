@@ -133,7 +133,6 @@ onMounted(load);
   <div class="ad-page">
     <div class="ad-head">
       <div>
-        <div class="kicker">VOLUMES · 共享目录</div>
         <h1>共享目录</h1>
         <p class="sub">把电脑上的文件夹挂载为网页路径，配置访问权限与写入能力。移除挂载只影响网页访问，不会删除本地文件。</p>
       </div>

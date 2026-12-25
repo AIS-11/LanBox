@@ -128,15 +128,11 @@ onMounted(async () => {
   <div class="container page media-page">
     <div class="page-head">
       <div>
-        <div class="kicker">MEDIA LIBRARY — 影音共享</div>
         <h1 class="display">影音中心</h1>
         <p class="sub">
-          共 <strong class="mono">{{ counts.video }}</strong> 部视频 · <strong class="mono">{{ counts.audio }}</strong> 首音乐 · <strong class="mono">{{ counts.image }}</strong> 张图片。点击即可在线播放或查看，支持断点续播与字幕。
+          视频 <strong class="mono">{{ counts.video }}</strong> · 音乐 <strong class="mono">{{ counts.audio }}</strong> · 图片 <strong class="mono">{{ counts.image }}</strong>
         </p>
       </div>
-      <button class="btn btn-sm" type="button" @click="load">
-        <Icon name="refresh" :size="15" :class="{ spin: loading }" /> 刷新
-      </button>
     </div>
 
     <!-- 分类标签 -->
@@ -204,9 +200,9 @@ onMounted(async () => {
 
     <!-- 列表 -->
     <template v-else-if="items.length">
-      <div class="result-line row between">
-        <span class="mono tiny muted">{{ q || volumeId ? `筛选出 ${total} 个结果` : `共 ${total} 个${tabs.find((x) => x.key === kind)?.label}` }}</span>
-        <button v-if="q || volumeId" class="btn btn-sm btn-ghost" type="button" @click="clearFilters">清除筛选</button>
+      <div v-if="q || volumeId" class="result-line row between">
+        <span class="mono tiny muted">筛选出 {{ total }} 个结果</span>
+        <button class="btn btn-sm btn-ghost" type="button" @click="clearFilters">清除筛选</button>
       </div>
       <div class="m-grid" :class="`g-${kind}`">
         <MediaCard v-for="item in items" :key="item.virtualPath" :item="item" @open="openItem" />

@@ -75,7 +75,6 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer); });
   <div class="ad-page">
     <div class="ad-head">
       <div>
-        <div class="kicker">ACTIVITY LOG · 活动日志</div>
         <h1>活动日志</h1>
         <p class="sub">记录最近 800 条访问、下载、播放、上传、分享、同步与管理操作，并同时按天写入 data/logs 目录下的 JSONL 文件。当前显示 {{ items.length }} 条。</p>
       </div>

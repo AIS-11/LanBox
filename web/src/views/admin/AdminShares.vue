@@ -115,7 +115,6 @@ onMounted(load);
   <div class="ad-page">
     <div class="ad-head">
       <div>
-        <div class="kicker">SHARE LINKS · 分享链接</div>
         <h1>分享链接</h1>
         <p class="sub">为某个文件或文件夹生成免登录的只读链接，可设置访问密码与有效期。随时可以取消，取消后链接立即失效。</p>
       </div>

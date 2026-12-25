@@ -98,7 +98,6 @@ onMounted(load);
   <div class="ad-page">
     <div class="ad-head">
       <div>
-        <div class="kicker">USERS &amp; ROLES · 用户管理</div>
         <h1>用户管理</h1>
         <p class="sub">管理员可管理共享目录、同步任务与系统设置；普通用户按目录权限访问、上传与播放。当前共有 {{ items.length }} 个账号，其中 {{ admins }} 名可用管理员。</p>
       </div>

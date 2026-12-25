@@ -108,9 +108,8 @@ onBeforeUnmount(() => {
   <div class="ad-page">
     <div class="ad-head">
       <div>
-        <div class="kicker">OVERVIEW · 运行概览</div>
         <h1>{{ greeting }}，{{ store.user?.displayName || store.user?.username }}</h1>
-        <p class="sub">{{ today }} · 服务已连续运行 {{ uptimeText }} · {{ data?.server?.hostname || '本机' }}（{{ data?.server?.platform }} · Node {{ data?.server?.node }}）</p>
+        <p class="sub">{{ today }} · 已连续运行 {{ uptimeText }}</p>
       </div>
       <div class="row gap-8 wrap">
         <button class="btn btn-sm" type="button" :disabled="scanning" @click="rescan">
@@ -137,27 +136,22 @@ onBeforeUnmount(() => {
         <div class="stat">
           <div class="s-label"><Icon name="activity" :size="12" /> 访问请求</div>
           <div class="s-value">{{ data.stats.requests.toLocaleString() }}</div>
-          <div class="s-sub">本次启动以来</div>
         </div>
         <div class="stat">
           <div class="s-label"><Icon name="download" :size="12" /> 下载次数</div>
           <div class="s-value">{{ data.stats.downloads.toLocaleString() }}</div>
-          <div class="s-sub">含打包下载与分享下载</div>
         </div>
         <div class="stat">
           <div class="s-label"><Icon name="play" :size="12" /> 在线播放</div>
           <div class="s-value">{{ data.stats.streams.toLocaleString() }}</div>
-          <div class="s-sub">视频与音乐流请求</div>
         </div>
         <div class="stat">
           <div class="s-label"><Icon name="upload" :size="12" /> 上传文件</div>
           <div class="s-value">{{ data.stats.uploads.toLocaleString() }}</div>
-          <div class="s-sub">通过网页上传成功</div>
         </div>
         <div class="stat">
           <div class="s-label"><Icon name="wifi" :size="12" /> 对外流量</div>
           <div class="s-value">{{ formatBytes(data.stats.bytesOut) }}</div>
-          <div class="s-sub">文件下载与播放输出</div>
         </div>
       </div>
 
@@ -185,11 +179,11 @@ onBeforeUnmount(() => {
                     </button>
                   </div>
                 </div>
-                <div class="hint" style="margin-top: 10px">同一局域网下的设备在浏览器输入以上任一地址即可访问门户与影音中心。</div>
+                <div class="hint" style="margin-top: 4px">同一局域网内的设备在浏览器打开任一地址即可访问。</div>
               </div>
               <div v-if="data.server.qr" class="qr-box">
-                <img :src="data.server.qr" alt="局域网访问二维码" width="148" height="148" />
-                <div class="mono tiny muted" style="text-align: center; margin-top: 6px">手机扫码访问</div>
+                <img :src="data.server.qr" alt="局域网访问二维码" width="124" height="124" />
+                <div class="mono tiny muted" style="text-align: center; margin-top: 6px">扫码访问</div>
               </div>
             </div>
           </section>
@@ -206,25 +200,24 @@ onBeforeUnmount(() => {
                   <div class="row gap-10" style="min-width: 0">
                     <span class="icon-chip dark"><Icon name="folder" :size="16" /></span>
                     <div style="min-width: 0">
-                      <div class="ellipsis strong" style="font-size: 13.5px">{{ v.name }} <span class="mono tiny muted" style="font-weight: 400">{{ v.mount }}</span></div>
+                      <div class="row gap-6">
+                        <span class="ellipsis strong" style="font-size: 13px">{{ v.name }}</span>
+                        <span class="mono tiny muted">{{ v.mount }}</span>
+                        <span v-if="!v.exists" class="tag tag-danger">不可用</span>
+                        <span v-if="v.write" class="tag tag-dark">可写</span>
+                      </div>
                       <div class="ellipsis mono tiny muted" :title="v.path">{{ v.path }}</div>
                     </div>
                   </div>
                   <div class="right-meta mono tiny">
-                    <span class="strong" style="font-size: 12.5px; color: var(--ink)">{{ formatBytes(v.stats.size) }}</span>
+                    <span class="strong" style="font-size: 12px; color: var(--ink)">{{ formatBytes(v.stats.size) }}</span>
                     <span class="muted"> · {{ v.stats.files }} 个文件</span>
                   </div>
                 </div>
                 <div class="bar"><div class="bar-fill" :style="{ width: Math.max(2, (v.stats.size / maxVolumeSize) * 100) + '%' }"></div></div>
-                <div class="row gap-6 wrap" style="margin-top: 6px">
-                  <span v-if="!v.exists" class="tag tag-danger">目录不可用</span>
-                  <span class="tag" :class="v.access === 'public' ? 'tag-public' : v.access === 'users' ? 'tag-users' : 'tag-private'">{{ v.access === 'public' ? '公开' : v.access === 'users' ? '登录可见' : '指定成员' }}</span>
-                  <span v-if="v.write" class="tag tag-dark">可写</span>
-                  <span v-if="v.media" class="tag tag-line">影音库</span>
-                </div>
               </div>
               <div class="row between total-row mono tiny muted">
-                <span>合计 {{ data.volumes.length }} 个目录</span>
+                <span>共 {{ data.volumes.length }} 个目录</span>
                 <span>占用 {{ formatBytes(totalVolumeSize) }}</span>
               </div>
             </div>
@@ -253,14 +246,12 @@ onBeforeUnmount(() => {
                 <div class="row gap-10" style="min-width: 0">
                   <span class="icon-chip accent"><Icon name="film" :size="15" /></span>
                   <div style="min-width: 0">
-                    <div class="ellipsis strong" style="font-size: 13.5px">{{ m.volumeName }} <span v-if="m.truncated" class="tag tag-users" style="margin-left: 4px">已达上限</span></div>
-                    <div class="mono tiny muted">{{ m.indexed ? `更新于 ${timeAgo(m.scannedAt)}` : '尚未建立索引' }}</div>
+                    <div class="ellipsis strong" style="font-size: 13px">{{ m.volumeName }} <span v-if="m.truncated" class="tag tag-users" style="margin-left: 4px">已达上限</span></div>
+                    <div class="mono tiny muted">
+                      视频 {{ m.counts.video }} · 音乐 {{ m.counts.audio }} · 图片 {{ m.counts.image }}
+                      <template v-if="m.indexed"> · 更新于 {{ timeAgo(m.scannedAt) }}</template>
+                    </div>
                   </div>
-                </div>
-                <div class="row gap-6 wrap" style="justify-content: flex-end">
-                  <span class="tag"><Icon name="film" :size="11" /> {{ m.counts.video }}</span>
-                  <span class="tag"><Icon name="music" :size="11" /> {{ m.counts.audio }}</span>
-                  <span class="tag"><Icon name="image" :size="11" /> {{ m.counts.image }}</span>
                 </div>
               </div>
             </div>
@@ -304,13 +295,15 @@ onBeforeUnmount(() => {
               <RouterLink to="/admin/logs" class="btn btn-sm btn-ghost">全部日志 <Icon name="arrowRight" :size="14" /></RouterLink>
             </div>
             <div v-if="data.recentLogs.length" class="log-list">
-              <div v-for="(l, i) in data.recentLogs" :key="l.ts + '-' + i" class="log-row">
+              <div
+                v-for="(l, i) in data.recentLogs.slice(0, 6)"
+                :key="l.ts + '-' + i"
+                class="log-row"
+                :title="`${logLabel[l.type] || l.type} · ${l.user || '系统'}${l.ip ? ' · ' + l.ip : ''}`"
+              >
                 <span class="log-ico" :class="logMeta[l.type]?.cls || 'lt-system'"><Icon :name="logMeta[l.type]?.icon || 'info'" :size="14" /></span>
-                <div class="grow" style="min-width: 0">
-                  <div class="log-msg">{{ l.message }}</div>
-                  <div class="mono tiny muted">{{ logLabel[l.type] || l.type }} · {{ l.user || '系统' }}<template v-if="l.ip"> · {{ l.ip }}</template></div>
-                </div>
-                <span class="mono tiny muted nowrap" :title="formatDate(l.ts)">{{ timeAgo(l.ts) }}</span>
+                <span class="log-msg ellipsis">{{ l.message }}</span>
+                <span class="mono tiny muted nowrap">{{ timeAgo(l.ts) }}</span>
               </div>
             </div>
             <div v-else class="hint">暂无活动记录。有人访问、下载、播放或同步时，会显示在这里。</div>
@@ -324,7 +317,7 @@ onBeforeUnmount(() => {
             <div class="quick-grid">
               <RouterLink to="/admin/shares" class="quick-item">
                 <span class="icon-chip amber"><Icon name="link" :size="16" /></span>
-                <div><div class="qi-n">{{ data.shares.active }} <span class="muted small">/ {{ data.shares.total }}</span></div><div class="tiny muted">有效分享链接</div></div>
+                <div><div class="qi-n">{{ data.shares.active }}</div><div class="tiny muted">有效分享 · 共 {{ data.shares.total }}</div></div>
               </RouterLink>
               <RouterLink to="/admin/users" class="quick-item">
                 <span class="icon-chip"><Icon name="users" :size="16" /></span>
@@ -339,6 +332,18 @@ onBeforeUnmount(() => {
                 <div><div class="qi-n">系统设置</div><div class="tiny muted">站点名称与访客权限</div></div>
               </RouterLink>
             </div>
+          </section>
+
+          <!-- 服务信息 -->
+          <section class="ad-card ad-card-pad">
+            <div class="ad-sec-title">
+              <span class="row gap-8"><Icon name="server" :size="16" /> 服务信息</span>
+            </div>
+            <dl class="info-list">
+              <div><dt>主机名</dt><dd>{{ data.server.hostname }}</dd></div>
+              <div><dt>运行环境</dt><dd>{{ data.server.platform }} · Node {{ data.server.node }}</dd></div>
+              <div><dt>连续运行</dt><dd>{{ uptimeText }}</dd></div>
+            </dl>
           </section>
         </div>
       </div>
@@ -388,13 +393,16 @@ onBeforeUnmount(() => {
 .qr-box img { display: block; border-radius: 6px; }
 
 /* 目录 */
-.vol-list { display: flex; flex-direction: column; gap: 14px; }
+.vol-list { display: flex; flex-direction: column; gap: 0; }
+.dvol { padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+.dvol:first-child { padding-top: 2px; }
+.vol-list .dvol:last-of-type { border-bottom: none; padding-bottom: 2px; }
 .dvol .right-meta { flex: 0 0 auto; }
 .bar {
-  height: 5px;
+  height: 4px;
   border-radius: 999px;
   background: var(--paper-2);
-  margin-top: 9px;
+  margin-top: 8px;
   overflow: hidden;
 }
 .bar-fill {
@@ -431,25 +439,25 @@ onBeforeUnmount(() => {
 .sm-dot.run { background: var(--accent); animation: pulse-dot 1.2s infinite; }
 
 /* 日志 */
-.log-list { display: flex; flex-direction: column; gap: 2px; }
+.log-list { display: flex; flex-direction: column; gap: 0; }
 .log-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
-  padding: 8px 0;
+  padding: 7px 0;
   border-bottom: 1px solid var(--line-soft);
+  min-width: 0;
 }
 .log-row:last-child { border-bottom: none; }
 .log-ico {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
 }
-.log-msg { font-size: 13px; line-height: 1.45; word-break: break-word; }
-.log-list .mono.tiny { margin-top: 2px; }
+.log-msg { flex: 1 1 auto; min-width: 0; font-size: 12.5px; line-height: 1.45; }
 
 /* 快捷入口 */
 .quick-grid {
@@ -473,6 +481,21 @@ onBeforeUnmount(() => {
   transform: translateY(-1px);
 }
 .qi-n { font-size: 14px; font-weight: 700; }
+
+/* 服务信息 */
+.info-list { display: flex; flex-direction: column; }
+.info-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 12.5px;
+}
+.info-list > div:last-child { border-bottom: none; }
+.info-list dt { color: var(--muted); flex: 0 0 auto; }
+.info-list dd { margin: 0; color: var(--ink-2); text-align: right; word-break: break-all; }
 
 @media (max-width: 1100px) {
   .dash-cols { grid-template-columns: 1fr; }

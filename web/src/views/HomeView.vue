@@ -34,7 +34,6 @@ onMounted(async () => {
 });
 
 const mediaTotal = computed(() => counts.value.video + counts.value.audio + counts.value.image);
-const pct = (n) => (mediaTotal.value ? Math.max(4, Math.round((n / mediaTotal.value) * 100)) : 0);
 const publicCount = computed(() => volumes.value.filter((v) => v.access === 'public').length);
 
 const stats = computed(() => [
@@ -43,7 +42,6 @@ const stats = computed(() => [
     value: volumes.value.length,
     unit: '个',
     tone: 'blue',
-    bar: 100,
     sub: `公开 ${publicCount.value} 个 · 其余需登录或授权`,
     icon: 'folder',
   },
@@ -52,7 +50,6 @@ const stats = computed(() => [
     value: mediaTotal.value,
     unit: '项',
     tone: 'purple',
-    bar: 100,
     sub: `视频 ${counts.value.video} · 音乐 ${counts.value.audio} · 图片 ${counts.value.image}`,
     icon: 'film',
   },
@@ -61,7 +58,6 @@ const stats = computed(() => [
     value: counts.value.video,
     unit: '部',
     tone: 'orange',
-    bar: pct(counts.value.video),
     sub: '点击即可在线播放，支持断点续播',
     icon: 'playCircle',
   },
@@ -70,7 +66,6 @@ const stats = computed(() => [
     value: counts.value.image,
     unit: '张',
     tone: 'green',
-    bar: pct(counts.value.image),
     sub: '支持相册预览与打包下载',
     icon: 'image',
   },
@@ -131,7 +126,6 @@ function openMedia(item) {
         <div class="sc-value">
           {{ s.value }}<span class="sc-unit">{{ s.unit }}</span>
         </div>
-        <div class="sc-bar"><span :class="s.tone" :style="{ width: (loading ? 0 : s.bar) + '%' }"></span></div>
         <div class="sc-sub">{{ s.sub }}</div>
       </article>
     </div>
@@ -177,47 +171,55 @@ function openMedia(item) {
         </div>
       </section>
 
-      <aside class="card panel">
-        <div class="panel-head">
-          <h2>共享目录</h2>
-          <RouterLink to="/files" class="more">
-            全部 <Icon name="arrowRight" :size="14" />
-          </RouterLink>
-        </div>
-
-        <div v-if="loading" class="act-list">
-          <div v-for="i in 3" :key="i" class="act-row">
-            <span class="skel" style="width: 34px; height: 34px; border-radius: 9px"></span>
-            <span class="skel grow" style="height: 12px; max-width: 140px"></span>
+      <aside class="side-stack">
+        <section class="card panel">
+          <div class="panel-head">
+            <h2>共享目录</h2>
+            <RouterLink to="/files" class="more">
+              全部 <Icon name="arrowRight" :size="14" />
+            </RouterLink>
           </div>
-        </div>
 
-        <ul v-else-if="volumes.length" class="act-list">
-          <li v-for="v in volumes" :key="v.id" class="act-row" tabindex="0" role="button" @click="openVolume(v)" @keydown.enter="openVolume(v)">
-            <span class="act-ico folder"><Icon name="folder" :size="16" /></span>
-            <div class="act-main">
-              <div class="act-name ellipsis">{{ v.name }}</div>
-              <div class="act-meta mono ellipsis">{{ v.mount }}</div>
+          <div v-if="loading" class="act-list">
+            <div v-for="i in 3" :key="i" class="act-row">
+              <span class="skel" style="width: 34px; height: 34px; border-radius: 9px"></span>
+              <span class="skel grow" style="height: 12px; max-width: 140px"></span>
             </div>
-            <span class="tag" :class="accessClass[v.access]">{{ accessLabel[v.access] }}</span>
-          </li>
-        </ul>
+          </div>
 
-        <div v-else class="empty">
-          <div class="empty-icon"><Icon name="folder" :size="24" /></div>
-          <h3>还没有挂载目录</h3>
-          <p>管理员可在「管理后台 → 共享目录」把本机文件夹挂载到网页路径。</p>
-          <RouterLink v-if="store.isAdmin" to="/admin/volumes" class="btn btn-sm btn-primary mt-8">去挂载</RouterLink>
-        </div>
+          <ul v-else-if="volumes.length" class="act-list">
+            <li v-for="v in volumes" :key="v.id" class="act-row" tabindex="0" role="button" @click="openVolume(v)" @keydown.enter="openVolume(v)">
+              <span class="act-ico folder"><Icon name="folder" :size="16" /></span>
+              <div class="act-main">
+                <div class="act-name ellipsis">{{ v.name }}</div>
+                <div class="act-meta mono ellipsis">{{ v.mount }}</div>
+              </div>
+              <span class="tag" :class="accessClass[v.access]">{{ accessLabel[v.access] }}</span>
+            </li>
+          </ul>
+
+          <div v-else class="empty">
+            <div class="empty-icon"><Icon name="folder" :size="24" /></div>
+            <h3>还没有挂载目录</h3>
+            <p>管理员可在「管理后台 → 共享目录」把本机文件夹挂载到网页路径。</p>
+            <RouterLink v-if="store.isAdmin" to="/admin/volumes" class="btn btn-sm btn-primary mt-8">去挂载</RouterLink>
+          </div>
+        </section>
+
+        <section class="card panel">
+          <div class="panel-head">
+            <h2>快捷操作</h2>
+          </div>
+          <div class="quick-list">
+            <button v-for="q in quickActions" :key="q.label" class="quick-row" type="button" @click="router.push(q.to)">
+              <span class="q-ico" :class="q.tone"><Icon :name="q.icon" :size="16" /></span>
+              <span class="q-label">{{ q.label }}</span>
+              <Icon name="chevronRight" :size="15" class="q-arrow" />
+            </button>
+          </div>
+        </section>
       </aside>
     </div>
-
-    <section class="card quick">
-      <button v-for="q in quickActions" :key="q.label" class="quick-item" type="button" @click="router.push(q.to)">
-        <span class="q-ico" :class="q.tone"><Icon :name="q.icon" :size="18" /></span>
-        <span class="q-label">{{ q.label }}</span>
-      </button>
-    </section>
   </div>
 </template>
 
@@ -250,23 +252,6 @@ function openMedia(item) {
   letter-spacing: -0.01em;
 }
 .sc-unit { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 4px; }
-.sc-bar {
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  margin-top: 10px;
-  overflow: hidden;
-}
-.sc-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.6s var(--ease);
-}
-.sc-bar > span.blue { background: linear-gradient(90deg, #60a5fa, #3b82f6); }
-.sc-bar > span.purple { background: linear-gradient(90deg, #a78bfa, #8b5cf6); }
-.sc-bar > span.orange { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
-.sc-bar > span.green { background: linear-gradient(90deg, #4ade80, #22c55e); }
 .sc-sub { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
 
 /* 两栏 */
@@ -337,37 +322,35 @@ function openMedia(item) {
 .act-arrow { color: #5c6478; flex: 0 0 auto; }
 
 /* 快捷操作 */
-.quick {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 16px 10px;
-}
-.quick-item {
+.side-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.quick-list { display: flex; flex-direction: column; padding: 0 6px 6px; }
+.quick-row {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 8px 6px;
+  gap: 10px;
+  padding: 8px 8px;
   border-radius: 10px;
   color: var(--ink-2);
   font-size: 13px;
   font-weight: 600;
+  text-align: left;
   transition: background 0.15s, color 0.15s;
 }
-.quick-item:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
-.quick-item + .quick-item { border-left: 1px solid var(--line-soft); border-radius: 0; }
+.quick-row:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+.quick-row .q-arrow { margin-left: auto; color: var(--muted); opacity: 0.5; }
 .q-ico {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   display: grid;
   place-items: center;
+  flex: 0 0 auto;
 }
-.q-ico.green { background: linear-gradient(140deg, #34d399, #10b981); color: #06281c; }
-.q-ico.blue { background: linear-gradient(140deg, #60a5fa, #3b82f6); color: #0b1e3c; }
-.q-ico.purple { background: linear-gradient(140deg, #a78bfa, #8b5cf6); color: #1d1140; }
-.q-ico.orange { background: linear-gradient(140deg, #fbbf24, #f59e0b); color: #3a2205; }
-.q-label { font-size: 12.5px; }
+.q-ico.green { background: var(--green-soft); color: #4ade80; }
+.q-ico.blue { background: var(--accent-soft); color: #7caeff; }
+.q-ico.purple { background: var(--purple-soft); color: #a78bfa; }
+.q-ico.orange { background: var(--orange-soft); color: #fbbf24; }
+.q-label { font-size: 13px; }
 
 @media (max-width: 1100px) {
   .dash-grid { grid-template-columns: 1fr; }
@@ -375,9 +358,6 @@ function openMedia(item) {
 @media (max-width: 640px) {
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sc-value { font-size: 23px; }
-  .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
-  .quick-item:nth-child(3) { border-left: none; }
-  .quick-item:nth-child(n + 3) { border-top: 1px solid var(--line-soft); }
   .act-size { display: none; }
 }
 </style>

@@ -306,9 +306,8 @@ onBeforeUnmount(() => { if (pollTimer) clearInterval(pollTimer); });
   <div class="ad-page">
     <div class="ad-head">
       <div>
-        <div class="kicker">FILE SYNC · 文件同步</div>
         <h1>同步任务</h1>
-        <p class="sub">在服务端两个目录之间同步文件：单向镜像以源端为准；双向同步按内容哈希增量比对，支持删除传播与冲突副本。可手动、定时或实时监听触发。</p>
+        <p class="sub">在服务端两个目录之间同步文件，可手动、定时或实时监听触发。</p>
       </div>
       <div class="row gap-8">
         <button class="btn btn-sm" type="button" @click="loadTasks()"><Icon name="refresh" :size="15" :class="{ spin: loading }" /> 刷新</button>
@@ -684,17 +683,17 @@ onBeforeUnmount(() => { if (pollTimer) clearInterval(pollTimer); });
   align-items: start;
 }
 .tcard { padding: 18px 20px 16px; display: flex; flex-direction: column; }
-.tc-name { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; word-break: break-word; }
+.tc-name { font-size: 15px; font-weight: 700; line-height: 1.35; word-break: break-word; }
 
 .tc-paths {
-  margin-top: 14px;
-  background: var(--paper);
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  padding: 10px 12px;
+  margin-top: 12px;
+  background: transparent;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 .path-row { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; }
 .path-tag {
